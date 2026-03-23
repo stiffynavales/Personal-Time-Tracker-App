@@ -31,9 +31,11 @@ export default function Invoices() {
     }
     return true;
   });
-  const totalSelectedEarned = clientEntries
-    .filter(e => selectedEntries.has(e.id))
-    .reduce((sum, e) => sum + e.earned, 0);
+  const selectedClientEntries = clientEntries.filter(e => selectedEntries.has(e.id));
+  
+  const totalSelectedEarned = selectedClientEntries.reduce((sum, e) => sum + e.earned, 0);
+  const totalSelectedMs = selectedClientEntries.reduce((sum, e) => sum + e.durationMs, 0);
+  const totalSelectedHours = (totalSelectedMs / (1000 * 60 * 60)).toFixed(2);
 
   const toggleSelection = (id: string) => {
     const newSet = new Set(selectedEntries);
@@ -141,6 +143,10 @@ export default function Invoices() {
     startY += 8;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
+    doc.text("Total Hours:", 140, startY);
+    doc.text(`${totalSelectedHours}h`, 175, startY);
+
+    startY += 8;
     doc.text("Balance Due:", 140, startY);
     doc.text(`${settings.currency}${totalSelectedEarned.toFixed(2)}`, 175, startY);
 
@@ -235,8 +241,13 @@ export default function Invoices() {
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                 <h3 style={{ fontSize: '1.25rem' }}>Uninvoiced Time</h3>
-                <div style={{ fontWeight: 600, fontSize: '1.25rem', color: 'var(--success)' }}>
-                  Total Selected: {formatCurrency(totalSelectedEarned)}
+                <div style={{ display: 'flex', gap: '1.5rem', fontWeight: 600, fontSize: '1.25rem' }}>
+                  <div style={{ color: 'var(--accent-primary)' }}>
+                    {totalSelectedHours}h Selected
+                  </div>
+                  <div style={{ color: 'var(--success)' }}>
+                    {formatCurrency(totalSelectedEarned)} Total
+                  </div>
                 </div>
               </div>
 
