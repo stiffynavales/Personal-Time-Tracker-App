@@ -11,6 +11,11 @@ export interface Project {
   color: string;
 }
 
+export interface Task {
+  id: string;
+  name: string;
+}
+
 export interface TimeEntry {
   id: string;
   projectId: string | null;

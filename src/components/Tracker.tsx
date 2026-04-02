@@ -9,7 +9,8 @@ export default function Tracker() {
     stopTimer, 
     updateTimerDescription, 
     clients, 
-    projects 
+    projects,
+    tasks
   } = useAppContext();
 
   const [description, setDescription] = useState(activeTimer.description);
@@ -52,12 +53,6 @@ export default function Tracker() {
     }
   };
 
-  const handleDescriptionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDescription(e.target.value);
-    if (activeTimer.isRunning) {
-      updateTimerDescription(e.target.value);
-    }
-  };
 
   const formatTime = (ms: number) => {
     const totalSeconds = Math.floor(ms / 1000);
@@ -86,14 +81,21 @@ export default function Tracker() {
         {/* Tracker Input Bar */}
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 100%' }}>
-            <input 
-              type="text" 
+            <select 
               className="input-field" 
-              placeholder="What are you working on?" 
               value={description}
-              onChange={handleDescriptionChange}
-              style={{ fontSize: '1.25rem', padding: '1rem 1.5rem' }}
-            />
+              onChange={(e) => {
+                setDescription(e.target.value);
+                if (activeTimer.isRunning) {
+                  updateTimerDescription(e.target.value);
+                }
+              }}
+              style={{ fontSize: '1.25rem', padding: '1rem 1.5rem', cursor: 'pointer' }}
+            >
+              <option value="" disabled>Select a task...</option>
+              {tasks.length === 0 && <option value="" disabled>(No tasks registered. Add in Settings)</option>}
+              {tasks.map(t => <option key={t.id} value={t.name}>{t.name}</option>)}
+            </select>
           </div>
 
           <div style={{ display: 'flex', gap: '1rem', flex: '1 1 auto' }}>

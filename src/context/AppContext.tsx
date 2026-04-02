@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import type { Client, Project, TimeEntry, Settings, ActiveTimer } from '../types';
+import type { Client, Project, Task, TimeEntry, Settings, ActiveTimer } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
 interface AppContextType {
@@ -13,6 +13,11 @@ interface AppContextType {
   addProject: (clientId: string, name: string, color: string) => void;
   updateProject: (id: string, project: Partial<Project>) => void;
   deleteProject: (id: string) => void;
+
+  tasks: Task[];
+  addTask: (name: string) => void;
+  updateTask: (id: string, task: Partial<Task>) => void;
+  deleteTask: (id: string) => void;
 
   timeEntries: TimeEntry[];
   addTimeEntry: (entry: Omit<TimeEntry, 'id'>) => void;
@@ -33,6 +38,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [clients, setClients] = useLocalStorage<Client[]>('stiffy_clients', []);
   const [projects, setProjects] = useLocalStorage<Project[]>('stiffy_projects', []);
+  const [tasks, setTasks] = useLocalStorage<Task[]>('stiffy_tasks', []);
   const [timeEntries, setTimeEntries] = useLocalStorage<TimeEntry[]>('stiffy_entries', []);
   
   const [settings, setSettings] = useLocalStorage<Settings>('stiffy_settings', {
@@ -71,6 +77,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
   const deleteProject = (id: string) => {
     setProjects(projects.filter(p => p.id !== id));
+  };
+
+  // Task Actions
+  const addTask = (name: string) => {
+    setTasks([...tasks, { id: uuidv4(), name }]);
+  };
+  const updateTask = (id: string, updatedTask: Partial<Task>) => {
+    setTasks(tasks.map(t => t.id === id ? { ...t, ...updatedTask } : t));
+  };
+  const deleteTask = (id: string) => {
+    setTasks(tasks.filter(t => t.id !== id));
   };
 
   // Time Entry Actions
@@ -140,6 +157,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     <AppContext.Provider value={{
       clients, addClient, updateClient, deleteClient,
       projects, addProject, updateProject, deleteProject,
+      tasks, addTask, updateTask, deleteTask,
       timeEntries, addTimeEntry, updateTimeEntry, deleteTimeEntry,
       settings, updateSettings,
       activeTimer, startTimer, stopTimer, updateTimerDescription

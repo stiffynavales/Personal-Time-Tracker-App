@@ -129,7 +129,7 @@ export default function History() {
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--bg-glass-border)', color: 'var(--text-secondary)' }}>
-                  <th style={{ padding: '1rem' }}>Task Description</th>
+                  <th style={{ padding: '1rem' }}>Task</th>
                   <th style={{ padding: '1rem' }}>Client & Project</th>
                   <th style={{ padding: '1rem' }}>Date</th>
                   <th style={{ padding: '1rem' }}>Duration</th>
@@ -157,7 +157,7 @@ export default function History() {
                             className="input-field" 
                             value={editDescription} 
                             onChange={e => setEditDescription(e.target.value)}
-                            placeholder="Task description"
+                            placeholder="Task"
                             autoFocus
                             style={{ padding: '0.5rem' }}
                           />

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
-import { User, DollarSign, Briefcase, Plus, Trash2 } from 'lucide-react';
+import { User, DollarSign, Briefcase, Plus, Trash2, ListTodo } from 'lucide-react';
 
 export default function SettingsPage() {
-  const { settings, updateSettings, clients, addClient, deleteClient, projects, addProject, deleteProject } = useAppContext();
+  const { settings, updateSettings, clients, addClient, deleteClient, projects, addProject, deleteProject, tasks, addTask, deleteTask } = useAppContext();
 
   const [newClientName, setNewClientName] = useState('');
   const [newProjectName, setNewProjectName] = useState('');
   const [selectedClientIdForProject, setSelectedClientIdForProject] = useState('');
+  const [newTaskName, setNewTaskName] = useState('');
 
   const handleSettingsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -27,6 +28,14 @@ export default function SettingsPage() {
     if (newProjectName.trim() && selectedClientIdForProject) {
       addProject(selectedClientIdForProject, newProjectName.trim(), '#3b82f6');
       setNewProjectName('');
+    }
+  };
+
+  const handleAddTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newTaskName.trim()) {
+      addTask(newTaskName.trim());
+      setNewTaskName('');
     }
   };
 
@@ -186,6 +195,39 @@ export default function SettingsPage() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Tasks */}
+          <div className="glass-panel" style={{ padding: '2rem' }}>
+            <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem' }}>
+              <ListTodo size={20} className="text-accent" style={{ color: 'var(--success)' }} />
+              Manage Tasks
+            </h3>
+            
+            <form onSubmit={handleAddTask} style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
+              <input 
+                type="text" 
+                className="input-field" 
+                placeholder="New Task Name" 
+                value={newTaskName}
+                onChange={(e) => setNewTaskName(e.target.value)}
+              />
+              <button type="submit" className="btn btn-primary" disabled={!newTaskName.trim()}>
+                <Plus size={20} /> Add
+              </button>
+            </form>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: '200px', overflowY: 'auto' }}>
+              {tasks.length === 0 && <p style={{ color: 'var(--text-muted)' }}>No tasks added yet.</p>}
+              {tasks.map(task => (
+                <div key={task.id} className="glass" style={{ padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>{task.name}</span>
+                  <button onClick={() => deleteTask(task.id)} style={{ color: 'var(--danger)', opacity: 0.7 }} title="Delete Task">
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
 
